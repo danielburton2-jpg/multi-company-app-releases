@@ -1,6 +1,6 @@
 // Minimal service worker: lets the app install and start fast.
 // It never stores anything from Supabase or other sites, so data is always live.
-const CACHE = 'shell-v2';
+const CACHE = 'shell-v3';
 self.addEventListener('install', (e) => { self.skipWaiting(); });
 self.addEventListener('activate', (e) => {
   e.waitUntil(
@@ -14,7 +14,7 @@ self.addEventListener('fetch', (e) => {
   if (req.method !== 'GET' || url.origin !== self.location.origin) return;
   // Network first so a new version is picked up straight away; cache is the fallback.
   e.respondWith(
-    fetch(req).then((res) => {
+    fetch(req, { cache: 'no-store' }).then((res) => {
       if (res.ok) { const copy = res.clone(); caches.open(CACHE).then((c) => c.put(req, copy)); }
       return res;
     }).catch(() => caches.match(req).then((r) => r || caches.match('./'))),
