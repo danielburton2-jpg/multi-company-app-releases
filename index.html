@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Download Multi Company App</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; background: #f4f6fa; color: #1b2333;
+      font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; line-height: 1.5;
+    }
+    header { background: #14213d; color: #fff; padding: 56px 24px 64px; text-align: center; }
+    header h1 { margin: 0 0 10px; font-size: 34px; letter-spacing: -0.5px; }
+    header p { margin: 0; color: #b9c4de; font-size: 18px; }
+    main { max-width: 860px; margin: -34px auto 60px; padding: 0 20px; }
+    .panel {
+      background: #fff; border: 1px solid #e3e8f0; border-radius: 14px;
+      padding: 26px 28px; margin-bottom: 20px; box-shadow: 0 6px 20px rgba(20, 33, 61, 0.06);
+    }
+    .status { text-align: center; color: #6b7589; margin: 0 0 4px; }
+    .meta { text-align: center; color: #6b7589; font-size: 14px; margin: 0 0 22px; }
+    .platforms { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+    .platform {
+      position: relative; display: flex; flex-direction: column; align-items: center; gap: 4px;
+      padding: 26px 16px 22px; border: 2px solid #e3e8f0; border-radius: 12px;
+      text-decoration: none; color: inherit; background: #fff;
+    }
+    .platform .name { font-size: 20px; font-weight: 700; }
+    .platform .hint { font-size: 13px; color: #6b7589; }
+    .platform .btn {
+      margin-top: 14px; padding: 10px 20px; border-radius: 9px; background: #2d4a8a; color: #fff;
+      font-weight: 600; font-size: 15px;
+    }
+    .platform .size { font-size: 12.5px; color: #6b7589; margin-top: 6px; }
+    a.platform:hover { border-color: #2d4a8a; }
+    .platform.recommended { border-color: #2d4a8a; background: #f5f8ff; }
+    .platform .badge {
+      position: absolute; top: -11px; background: #2d4a8a; color: #fff; font-size: 12px;
+      padding: 2px 10px; border-radius: 999px;
+    }
+    .platform.unavailable { opacity: 0.55; }
+    .platform.unavailable .btn { background: #aeb7c8; }
+    h2 { margin: 0 0 12px; font-size: 20px; }
+    ol { margin: 0; padding-left: 22px; }
+    li { margin: 6px 0; }
+    .note { background: #fff7e0; border: 1px solid #f0dca0; color: #6b4e00; border-radius: 10px; padding: 12px 16px; font-size: 14.5px; margin-top: 14px; }
+    footer { text-align: center; color: #8a93a6; font-size: 13px; padding-bottom: 40px; }
+    footer a { color: #6b7589; }
+    @media (max-width: 680px) { .platforms { grid-template-columns: 1fr; } header h1 { font-size: 28px; } }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Multi Company App</h1>
+    <p>Download the desktop app for your company</p>
+  </header>
+
+  <main>
+    <div class="panel">
+      <p class="status" id="status">Finding the latest version…</p>
+      <p class="meta" id="meta"></p>
+      <div class="platforms" id="platforms" hidden></div>
+    </div>
+
+    <div class="panel" style="text-align:center">
+      <h2>Prefer to use it in your browser?</h2>
+      <p style="margin:0 0 16px;color:#6b7589">
+        No install needed. Works on any computer, tablet or phone.
+      </p>
+      <a class="platform" href="./app/" style="display:inline-flex;padding:14px 28px;border-color:#2d4a8a">
+        <span class="btn" style="margin:0">Open in your browser</span>
+      </a>
+    </div>
+
+    <div class="panel">
+      <h2>How to install</h2>
+      <ol>
+        <li>Choose your computer type above and download the file.</li>
+        <li>Open the file when it finishes downloading and follow the steps on screen.</li>
+        <li>Open <strong>Multi Company App</strong> and sign in with the email and password your administrator gave you.</li>
+      </ol>
+      <div class="note">
+        <strong>Windows or Mac may show a security warning</strong> the first time. On Windows, click
+        <em>More info</em>, then <em>Run anyway</em>. On a Mac, right-click the app, choose <em>Open</em>,
+        then <em>Open</em> again.
+      </div>
+      <p style="margin:14px 0 0;color:#6b7589;font-size:14.5px">
+        Don't have a login? Ask your company administrator. The app does nothing without one.
+        Once installed, it keeps itself up to date.
+      </p>
+    </div>
+  </main>
+
+  <footer id="footer"></footer>
+
+  <script>
+    var REPO = 'danielburton2-jpg/multi-company-app-releases';
+
+    var PLATFORMS = [
+      { id: 'win',   label: 'Windows', hint: 'Windows 10 or 11', test: /-win\.exe$/i },
+      { id: 'mac',   label: 'Mac',     hint: 'macOS',            test: /\.dmg$/i },
+      { id: 'linux', label: 'Linux',   hint: 'Most Linux systems', test: /\.AppImage$/i }
+    ];
+
+    function isMobile(ua) {
+      return /android|iphone|ipad|ipod/i.test(ua || '');
+    }
+
+    function detectOS(ua) {
+      ua = (ua || '').toLowerCase();
+      if (ua.indexOf('windows') !== -1) return 'win';
+      if (ua.indexOf('mac') !== -1) return 'mac';
+      if (ua.indexOf('linux') !== -1 || ua.indexOf('x11') !== -1) return 'linux';
+      return null;
+    }
+
+    function pickAssets(release) {
+      var out = {};
+      PLATFORMS.forEach(function (p) {
+        out[p.id] = (release.assets || []).filter(function (a) { return p.test.test(a.name); })[0] || null;
+      });
+      return out;
+    }
+
+    function formatSize(bytes) {
+      if (!bytes) return '';
+      return Math.round(bytes / (1024 * 1024)) + ' MB';
+    }
+
+    function el(tag, className, text) {
+      var node = document.createElement(tag);
+      if (className) node.className = className;
+      if (text) node.textContent = text;
+      return node;
+    }
+
+    function render(release) {
+      var assets = pickAssets(release);
+      var ua = navigator.userAgent;
+      var mine = detectOS(ua);
+      var box = document.getElementById('platforms');
+      box.textContent = '';
+
+      PLATFORMS.forEach(function (p) {
+        var asset = assets[p.id];
+        var card = el(asset ? 'a' : 'div', 'platform');
+        if (asset) card.href = asset.browser_download_url;
+        if (!asset) card.className += ' unavailable';
+        if (asset && p.id === mine) {
+          card.className += ' recommended';
+          card.appendChild(el('span', 'badge', 'Recommended for your computer'));
+        }
+        card.appendChild(el('span', 'name', p.label));
+        card.appendChild(el('span', 'hint', p.hint));
+        card.appendChild(el('span', 'btn', asset ? 'Download' : 'Not available yet'));
+        if (asset) card.appendChild(el('span', 'size', formatSize(asset.size)));
+        box.appendChild(card);
+      });
+      box.hidden = false;
+
+      var version = (release.tag_name || '').replace(/^v/i, '');
+      document.getElementById('status').textContent = 'Latest version: ' + version;
+      var when = release.published_at ? new Date(release.published_at).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }) : '';
+      document.getElementById('meta').textContent = when ? 'Released ' + when : '';
+      if (isMobile(ua)) {
+        document.getElementById('meta').textContent = 'This is a desktop app. Open this page on your computer to download it.';
+      }
+    }
+
+    function showProblem() {
+      var s = document.getElementById('status');
+      s.textContent = 'We could not find the download right now. ';
+      var link = el('a', '', 'Open the downloads page');
+      link.href = 'https://github.com/' + REPO + '/releases/latest';
+      s.appendChild(link);
+    }
+
+    function init() {
+      document.getElementById('footer').textContent = '';
+      fetch('https://api.github.com/repos/' + REPO + '/releases/latest', { headers: { Accept: 'application/vnd.github+json' } })
+        .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+        .then(render)
+        .catch(showProblem);
+    }
+
+    if (typeof window !== 'undefined' && typeof document !== 'undefined') init();
+  </script>
+</body>
+</html>
