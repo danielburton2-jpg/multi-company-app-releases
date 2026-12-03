@@ -1,7 +1,7 @@
 {
   "name": "Collection crew",
   "short_name": "Crew",
-  "start_url": "./#/crew",
+  "start_url": "./crew.html",
   "scope": "./",
   "display": "standalone",
   "background_color": "#14213d",
