@@ -1,7 +1,7 @@
 {
   "name": "Workshop",
   "short_name": "Workshop",
-  "start_url": "./#/workshop",
+  "start_url": "./workshop/",
   "scope": "./",
   "display": "standalone",
   "background_color": "#14213d",
